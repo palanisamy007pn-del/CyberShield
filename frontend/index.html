@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CyberShield | IDS Command Center</title>
+    <!-- Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=JetBrains+Mono:wght@400;700&display=swap"
+        rel="stylesheet">
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Styles -->
+    <link rel="stylesheet" href="static/css/style.css">
+    <link rel="stylesheet" href="static/css/animations.css">
+</head>
+
+<body>
+    <canvas id="matrix-canvas"></canvas>
+
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <i class="fa-solid fa-shield-halved"></i>
+                <span>CyberShield</span>
+            </div>
+            <nav class="nav-menu">
+                <a href="#" class="nav-item active" data-target="dashboard">
+                    <i class="fa-solid fa-chart-pie"></i> Command Center
+                </a>
+                <a href="#" class="nav-item" data-target="live">
+                    <i class="fa-solid fa-satellite-dish"></i> Live Feed
+                </a>
+                <a href="#" class="nav-item" data-target="logs">
+                    <i class="fa-solid fa-list"></i> Detection Logs
+                </a>
+                <a href="#" class="nav-item" data-target="analytics">
+                    <i class="fa-solid fa-chart-line"></i> Analytics
+                </a>
+                <a href="#" class="nav-item" data-target="settings">
+                    <i class="fa-solid fa-gear"></i> Settings
+                </a>
+            </nav>
+            <div class="system-status">
+                <div class="status-indicator online"></div>
+                <span>System Online</span>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="top-bar">
+                <h2>Command Center</h2>
+                <div class="top-actions">
+                    <button id="sim-start-btn" class="btn btn-primary"><i class="fa-solid fa-play"></i> Start
+                        Simulation</button>
+                    <button id="sim-stop-btn" class="btn btn-danger hidden"><i class="fa-solid fa-stop"></i> Stop
+                        Simulation</button>
+                </div>
+            </header>
+
+            <!-- Dashboard Section -->
+            <section id="dashboard" class="page-section active">
+                <div class="stats-grid">
+                    <div class="stat-card glass-panel">
+                        <div class="stat-icon"><i class="fa-solid fa-network-wired"></i></div>
+                        <div class="stat-info">
+                            <h3>Total Traffic</h3>
+                            <div class="stat-value" id="total-traffic">0</div>
+                        </div>
+                    </div>
+                    <div class="stat-card glass-panel threat-card">
+                        <div class="stat-icon"><i class="fa-solid fa-biohazard"></i></div>
+                        <div class="stat-info">
+                            <h3>Active Threats</h3>
+                            <div class="stat-value text-danger" id="active-threats">0</div>
+                        </div>
+                    </div>
+                    <div class="stat-card glass-panel">
+                        <div class="stat-icon"><i class="fa-solid fa-shield-virus"></i></div>
+                        <div class="stat-info">
+                            <h3>Safe Traffic</h3>
+                            <div class="stat-value text-success" id="safe-traffic">0</div>
+                        </div>
+                    </div>
+                    <div class="stat-card glass-panel">
+                        <div class="stat-icon"><i class="fa-solid fa-percent"></i></div>
+                        <div class="stat-info">
+                            <h3>Threat Ratio</h3>
+                            <div class="stat-value" id="threat-ratio">0%</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-grid">
+                    <div class="glass-panel col-span-2">
+                        <h3><i class="fa-solid fa-chart-area"></i> Live Threat Timeline</h3>
+                        <div class="chart-container">
+                            <canvas id="timelineChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="glass-panel">
+                        <h3><i class="fa-solid fa-chart-doughnut"></i> Attack Distribution</h3>
+                        <div class="chart-container">
+                            <canvas id="distributionChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="glass-panel col-span-3">
+                        <h3><i class="fa-solid fa-clock-rotate-left"></i> Recent Detections</h3>
+                        <div class="table-responsive">
+                            <table class="data-table" id="recent-table">
+                                <thead>
+                                    <tr>
+                                        <th>Time</th>
+                                        <th>Source IP</th>
+                                        <th>Prediction</th>
+                                        <th>Confidence</th>
+                                        <th>Severity</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Populated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Live Feed Section -->
+            <section id="live" class="page-section">
+                <div class="glass-panel h-full">
+                    <div class="flex-between">
+                        <h3><i class="fa-solid fa-satellite-dish"></i> Real-Time Threat Stream</h3>
+                        <div class="pulse-indicator">Listening...</div>
+                    </div>
+                    <div class="feed-container" id="live-feed">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Logs Section -->
+            <section id="logs" class="page-section">
+                <div class="glass-panel h-full flex-col">
+                    <div class="flex-between mb-4">
+                        <h3><i class="fa-solid fa-database"></i> Detection Logs</h3>
+                        <button class="btn btn-outline" id="refresh-logs"><i class="fa-solid fa-rotate-right"></i>
+                            Refresh</button>
+                    </div>
+                    <div class="table-responsive flex-grow">
+                        <table class="data-table" id="logs-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Time</th>
+                                    <th>Source IP</th>
+                                    <th>Prediction</th>
+                                    <th>Confidence</th>
+                                    <th>Severity</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Analytics Section -->
+            <section id="analytics" class="page-section">
+                <div class="dashboard-grid">
+                    <div class="glass-panel col-span-2">
+                        <h3>Attack Frequencies</h3>
+                        <div class="chart-container">
+                            <canvas id="analyticsTimelineChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="glass-panel col-span-1">
+                        <h3>Prediction Summary</h3>
+                        <div class="chart-container">
+                            <canvas id="analyticsDistChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Settings Section -->
+            <section id="settings" class="page-section">
+                <div class="glass-panel max-w-md">
+                    <h3><i class="fa-solid fa-sliders"></i> Simulator Settings</h3>
+                    <div class="form-group mt-4">
+                        <label>WebSocket Status</label>
+                        <div class="status-badge" id="ws-status">Disconnected</div>
+                    </div>
+                    <div class="form-group">
+                        <label>Simulation Speed (Multiplier)</label>
+                        <input type="range" min="1" max="10" value="1" class="slider" id="speed-slider">
+                        <div class="text-right mt-2 text-sm text-gray" id="speed-value">1x</div>
+                    </div>
+                    <div class="form-group mt-4">
+                        <button class="btn btn-outline" onclick="location.reload()"><i class="fa-solid fa-rotate"></i>
+                            Reload Application</button>
+                        <button class="btn btn-danger mt-2 w-full" id="clear-logs-btn"><i class="fa-solid fa-trash-can"></i>
+                            Clear All Logs</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="static/js/particles.js"></script>
+    <script src="static/js/charts.js"></script>
+    <script src="static/js/websocket.js"></script>
+    <script src="static/js/app.js"></script>
+</body>
+
+</html>

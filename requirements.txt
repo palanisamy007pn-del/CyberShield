@@ -1,0 +1,10 @@
+fastapi
+uvicorn
+tensorflow
+pandas
+numpy
+requests
+scikit-learn
+websockets
+aiosqlite
+aiofiles
